@@ -14,12 +14,13 @@ app launch, URL or shell command. Three pages of 8 buttons, switched with the ta
 
 ### Parts
 
-| Part | Notes | Link |
-|------|-------|------|
-| 3.5" SPI TFT touch display, **ILI9488** driver + **XPT2046** resistive touch, 480×320 | the red board with a 14-pin header and an SD slot (SD slot unused) | [Amazon.de](https://www.amazon.de/dp/B0G2C3NWFD) |
-| **ESP32 Dev Module** (ESP-WROOM-32, CH340 USB-serial, USB-C) | 30-pin DevKit layout; any ESP32 board with these GPIOs works | [Amazon.de](https://www.amazon.de/dp/B0DHRV7784) |
-| Hook-up wire, **28 AWG silicone** | thin and flexible, easy to route on the back of the display | [AliExpress](https://www.aliexpress.com/item/1005009017260144.html) |
-| USB-C data cable | must carry data, not just power | |
+| Part | Notes | Price | Link |
+|------|-------|------:|------|
+| 3.5" SPI TFT touch display, **ILI9488** driver + **XPT2046** resistive touch, 480×320 | the red board with a 14-pin header and an SD slot (SD slot unused); comes with a stylus | ~€15 | [Amazon.de](https://www.amazon.de/dp/B0G2C3NWFD) |
+| **ESP32 Dev Module** (ESP-WROOM-32, CH340 USB-serial, USB-C) | 30-pin DevKit layout; sold as a pack of 2, one is a spare | ~€12 (pack of 2) | [Amazon.de](https://www.amazon.de/dp/B0DHRV7784) |
+| Hook-up wire, **28 AWG silicone** | thin and flexible, easy to route on the back of the display; any thin wire works | a few € | [AliExpress](https://www.aliexpress.com/item/1005009017260144.html) |
+| USB-C data cable | must carry data, not just power | — | |
+| | | **≈ €27 + wire** | |
 
 Plus a soldering iron, solder, and optionally double-sided tape or hot glue to mount the ESP32.
 
@@ -27,10 +28,19 @@ Plus a soldering iron, solder, and optionally double-sided tape or hot glue to m
 
 ![ESP32 mounted on the back of the display](images/wiring-back.jpg)
 
-The ESP32 sits flat on the back of the display PCB, with its USB-C port at the bottom edge. The
-display's pin header is wired directly to the ESP32 pins with short lengths of 28 AWG wire. No
-breadboard or extra PCB is needed: 12 wires in total (MOSI and SCK each run to two header
-pins, one for the display and one for the touch controller).
+> [!WARNING]
+> **If you mount the ESP32 on the back of the display like this, make sure NONE of its pins or
+> solder joints touch the SD card slot, or any pad or trace on the display board.** The SD slot's
+> metal shell and the exposed pads on the back of the display will short the ESP32's pins, and the
+> screen just shows **solid white**. Trim the ESP32's pins short, and put insulation (Kapton tape,
+> electrical tape or a thin piece of plastic/foam tape) between the ESP32 and the display PCB
+> *before* fixing it in place. Check again after soldering. A white screen that worked a minute ago
+> almost always means something is touching.
+
+The ESP32 sits flat on the back of the display PCB, next to the SD slot, with its USB-C port at the
+bottom edge. The display's pin header is wired directly to the ESP32 pins with short lengths of
+28 AWG wire. No breadboard or extra PCB is needed: 12 wires in total (MOSI and SCK each run to two
+header pins, one for the display and one for the touch controller).
 
 ### Wiring
 
@@ -229,6 +239,10 @@ touch flash. Icons no longer used are deleted from flash automatically.
 The app still talks to firmware 1.x (text-only layout) if you haven't reflashed.
 
 ## Troubleshooting
+
+- **Screen is solid white**: almost always a short. Check that no ESP32 pin or solder joint touches
+  the SD card slot or the display PCB (see the warning in [Build](#build)), then check the CS, DC
+  and RESET wires and the `User_Setup.h` pins.
 
 - **Buttons highlight but nothing happens on the PC**: the app isn't running or can't open the
   port. Run `python app.py` in a console and watch for `RX  PRESS:...` lines. `Access is denied` on
