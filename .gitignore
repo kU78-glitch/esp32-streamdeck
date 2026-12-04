@@ -1,0 +1,10 @@
+# runtime output
+companion/streamdeck.log*
+companion/icons/generated/
+__pycache__/
+*.pyc
+
+# Arduino build output
+build/
+*.bin
+*.elf

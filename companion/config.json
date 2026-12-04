@@ -1,0 +1,138 @@
+{
+  "_readme": [
+    "Keys starting with '_' are comments and are ignored.",
+    "Edits are picked up automatically when you save (or use tray > Reload Config).",
+    "label: keep it short (about 10 chars fit under an icon); \\n or | = line break.",
+    "color / on_color: '#RRGGBB'. toggle: true shows an ON/OFF pill that flips on each press.",
+    "icon (optional, default 'auto'):",
+    "  auto                  media keys get a glyph, launch/url buttons get the app's own icon",
+    "  builtin:<name>        mic mic_off headphones headphones_off play_pause play next prev",
+    "                        vol_up vol_down vol_mute speaker globe screenshot cursor_click chart",
+    "                        calculator sliders folder lock app power",
+    "  exe:<path>[,index]    icon from an .exe/.dll (env vars and * wildcards allowed)",
+    "  icons/myicon.png      any image file (scaled to 48x48)",
+    "  none                  text only",
+    "on_icon: icon while a toggle is ON (mic -> mic_off and headphones -> headphones_off are automatic).",
+    "Action types:",
+    "  {\"type\": \"hotkey\",  \"keys\": \"ctrl+shift+m\"}",
+    "  {\"type\": \"media\",   \"key\": \"playpause|nexttrack|prevtrack|volumemute|volumeup|volumedown|stop\"}",
+    "  {\"type\": \"launch\",  \"path\": \"C:\\\\path\\\\app.exe\", \"args\": \"optional\"}",
+    "  {\"type\": \"url\",     \"url\": \"https://... or spotify: / steam:// / ms-settings:...\"}",
+    "  {\"type\": \"command\", \"command\": \"...\", \"shell\": \"powershell|pwsh|cmd\", \"hidden\": true}",
+    "  {\"type\": \"page\",    \"page\": 2}",
+    "  {\"type\": \"multi\",   \"steps\": [ ...actions... ], \"delay\": 0.1}",
+    "Empty slot: {}"
+  ],
+  "serial_port": "auto",
+  "_serial_port": "'auto' finds the CH340 by USB ID. Set e.g. \"COM4\" to force a port.",
+
+  "pages": [
+    {
+      "name": "MAIN",
+      "buttons": [
+        {
+          "label": "Mute",
+          "_note": "Discord > User Settings > Keybinds > Add a Keybind > 'Toggle Mute' = Ctrl+Shift+Alt+M (a GLOBAL keybind; Ctrl+Shift+M alone is Discord's in-app shortcut and only works while Discord is focused)",
+          "icon": "builtin:mic",
+          "color": "#5865F2",
+          "toggle": true,
+          "on_label": "MUTED",
+          "on_color": "#ED4245",
+          "action": { "type": "hotkey", "keys": "ctrl+shift+alt+m" }
+        },
+        {
+          "label": "Deafen",
+          "_note": "Discord > User Settings > Keybinds > Add a Keybind > 'Toggle Deafen' = Ctrl+Shift+Alt+D (GLOBAL keybind)",
+          "icon": "builtin:headphones",
+          "color": "#5865F2",
+          "toggle": true,
+          "on_label": "DEAFENED",
+          "on_color": "#ED4245",
+          "action": { "type": "hotkey", "keys": "ctrl+shift+alt+d" }
+        },
+        { "label": "Play/Pause", "color": "#1DB954", "action": { "type": "media", "key": "playpause" } },
+        { "label": "Next",       "color": "#1DB954", "action": { "type": "media", "key": "nexttrack" } },
+        { "label": "Prev",       "color": "#1DB954", "action": { "type": "media", "key": "prevtrack" } },
+        { "label": "Mute All",   "color": "#F39C12", "action": { "type": "media", "key": "volumemute" } },
+        {
+          "label": "Steam",
+          "color": "#66C0F4",
+          "action": { "type": "launch", "path": "C:\\Program Files (x86)\\Steam\\steam.exe" }
+        },
+        {
+          "label": "AutoClick",
+          "color": "#A569BD",
+          "_note": "EDIT ME if you move BlurAutoClicker. Its real icon is pulled from the .exe.",
+          "action": { "type": "launch", "path": "%LOCALAPPDATA%\\BlurAutoClicker\\BlurAutoClicker.exe" }
+        }
+      ]
+    },
+
+    {
+      "name": "MEDIA",
+      "buttons": [
+        { "label": "Vol +",      "color": "#3498DB", "action": { "type": "media", "key": "volumeup" } },
+        { "label": "Vol -",      "color": "#3498DB", "action": { "type": "media", "key": "volumedown" } },
+        { "label": "Mute",       "color": "#F39C12", "action": { "type": "media", "key": "volumemute" } },
+        { "label": "Play/Pause", "color": "#1DB954", "action": { "type": "media", "key": "playpause" } },
+        { "label": "Prev",       "color": "#1DB954", "action": { "type": "media", "key": "prevtrack" } },
+        { "label": "Next",       "color": "#1DB954", "action": { "type": "media", "key": "nexttrack" } },
+        {
+          "label": "Spotify",
+          "color": "#1ED760",
+          "icon": "exe:%APPDATA%\\Spotify\\Spotify.exe",
+          "_note": "spotify: works for both the desktop installer and the Microsoft Store version",
+          "action": { "type": "url", "url": "spotify:" }
+        },
+        {
+          "label": "Sound",
+          "color": "#7F8C8D",
+          "_note": "Windows sound settings (output/input device)",
+          "action": { "type": "url", "url": "ms-settings:sound" }
+        }
+      ]
+    },
+
+    {
+      "name": "APPS",
+      "buttons": [
+        {
+          "label": "Steam",
+          "color": "#66C0F4",
+          "action": { "type": "launch", "path": "C:\\Program Files (x86)\\Steam\\steam.exe" }
+        },
+        {
+          "label": "AutoClick",
+          "color": "#A569BD",
+          "action": { "type": "launch", "path": "%LOCALAPPDATA%\\BlurAutoClicker\\BlurAutoClicker.exe" }
+        },
+        {
+          "label": "Discord",
+          "color": "#5865F2",
+          "_note": "icon comes from the newest %LOCALAPPDATA%\\Discord\\app-*\\Discord.exe",
+          "action": { "type": "launch", "path": "%LOCALAPPDATA%\\Discord\\Update.exe", "args": "--processStart Discord.exe" }
+        },
+        {
+          "label": "Brave",
+          "color": "#FB542B",
+          "_note": "always opens Brave (not the Windows default browser); the icon comes from brave.exe",
+          "action": { "type": "launch", "path": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe" }
+        },
+        { "label": "Task Mgr",   "color": "#16A085", "action": { "type": "launch", "path": "taskmgr.exe" } },
+        {
+          "label": "Calculator",
+          "color": "#95A5A6",
+          "icon": "builtin:calculator",
+          "action": { "type": "launch", "path": "calc.exe" }
+        },
+        {
+          "label": "Screenshot",
+          "color": "#E84393",
+          "icon": "builtin:screenshot",
+          "action": { "type": "hotkey", "keys": "win+shift+s" }
+        },
+        { "label": "Explorer",   "color": "#F1C40F", "action": { "type": "launch", "path": "explorer.exe" } }
+      ]
+    }
+  ]
+}
