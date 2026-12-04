@@ -1,11 +1,110 @@
 # ESP32 USB Stream Deck
 
+A DIY touchscreen macro pad: an ESP32 and a 3.5" 480×320 SPI touch display, connected to a Windows
+PC over USB serial. Each button gets a real app icon or a drawn glyph and runs a hotkey, media key,
+app launch, URL or shell command. Three pages of 8 buttons, switched with the tabs at the bottom.
+
+![The deck showing the MAIN page](images/page-main.jpg)
+
+| MEDIA page | APPS page |
+|:---:|:---:|
+| ![MEDIA page](images/page-media.jpg) | ![APPS page](images/page-apps.jpg) |
+
+## Hardware
+
+### Parts
+
+| Part | Notes | Link |
+|------|-------|------|
+| 3.5" SPI TFT touch display, **ILI9488** driver + **XPT2046** resistive touch, 480×320 | the red board with a 14-pin header and an SD slot (SD slot unused) | [Amazon.de](https://www.amazon.de/dp/B0G2C3NWFD) |
+| **ESP32 Dev Module** (ESP-WROOM-32, CH340 USB-serial, USB-C) | 30-pin DevKit layout; any ESP32 board with these GPIOs works | [Amazon.de](https://www.amazon.de/dp/B0DHRV7784) |
+| Hook-up wire, **28 AWG silicone** | thin and flexible, easy to route on the back of the display | [AliExpress](https://www.aliexpress.com/item/1005009017260144.html) |
+| USB-C data cable | must carry data, not just power | |
+
+Plus a soldering iron, solder, and optionally double-sided tape or hot glue to mount the ESP32.
+
+### Build
+
+![ESP32 mounted on the back of the display](images/wiring-back.jpg)
+
+The ESP32 sits flat on the back of the display PCB, with its USB-C port at the bottom edge. The
+display's pin header is wired directly to the ESP32 pins with short lengths of 28 AWG wire. No
+breadboard or extra PCB is needed: 12 wires in total (MOSI and SCK each run to two header
+pins, one for the display and one for the touch controller).
+
+### Wiring
+
+| Display pin | ESP32 pin | Function |
+|-------------|-----------|----------|
+| VCC | **VIN (5V)** | power, from USB. This board has an onboard 3.3V regulator, so 5V is fine |
+| GND | GND | common ground |
+| LED | **3V3** | backlight, always on |
+| CS | GPIO 15 | display chip select |
+| RESET | GPIO 4 | display reset |
+| DC/RS | GPIO 2 | data / command |
+| SDI (MOSI) | GPIO 23 | SPI data out, shared with T_DIN |
+| SCK | GPIO 18 | SPI clock, shared with T_CLK |
+| **SDO (MISO)** | **not connected** | leave it free, see note below |
+| T_CLK | GPIO 18 | touch clock (shared) |
+| T_CS | GPIO 21 | touch chip select |
+| T_DIN | GPIO 23 | touch data in (shared) |
+| T_DO | GPIO 19 | touch data out = the only device on MISO |
+| T_IRQ | not connected | touch is polled |
+
+```
+ ESP32 DevKit                         3.5" ILI9488 + XPT2046
+ ┌────────────┐                       ┌──────────────────────┐
+ │ VIN (5V)   ├──────────────────────►│ VCC                  │
+ │ GND        ├──────────────────────►│ GND                  │
+ │ 3V3        ├──────────────────────►│ LED                  │
+ │ GPIO 15    ├──────────────────────►│ CS                   │
+ │ GPIO 4     ├──────────────────────►│ RESET                │
+ │ GPIO 2     ├──────────────────────►│ DC/RS                │
+ │ GPIO 23    ├───────────┬──────────►│ SDI (MOSI)           │
+ │            │           └──────────►│ T_DIN                │
+ │ GPIO 18    ├───────────┬──────────►│ SCK                  │
+ │            │           └──────────►│ T_CLK                │
+ │ GPIO 19    │◄──────────────────────┤ T_DO                 │
+ │ GPIO 21    ├──────────────────────►│ T_CS                 │
+ │            │              (n.c.)   │ SDO (MISO)  T_IRQ    │
+ └────────────┘                       └──────────────────────┘
+```
+
+> **Why SDO stays disconnected:** the ILI9488 does not release the MISO line when its CS is high,
+> so sharing MISO with the touch controller corrupts touch readings. The firmware never reads from
+> the display, so only the XPT2046's T_DO goes to GPIO 19.
+
+### `TFT_eSPI` setup
+
+In `Arduino/libraries/TFT_eSPI/User_Setup.h`, the active lines are:
+
+```cpp
+#define ILI9488_DRIVER
+#define TFT_MISO 19      // goes to T_DO only
+#define TFT_MOSI 23
+#define TFT_SCLK 18
+#define TFT_CS   15
+#define TFT_DC    2
+#define TFT_RST   4
+#define TOUCH_CS 21
+#define LOAD_GLCD
+#define LOAD_FONT2
+#define LOAD_GFXFF
+#define SMOOTH_FONT
+#define SPI_FREQUENCY       27000000
+#define SPI_READ_FREQUENCY  20000000
+#define SPI_TOUCH_FREQUENCY  2500000
+```
+
+## Project layout
+
 ```
 StreamDeck/
 ├─ firmware/
 │  └─ streamdeck/
 │     ├─ streamdeck.ino      ESP32 sketch, firmware 2.0 (open this in Arduino IDE)
 │     └─ deck_types.h        shared structs (must stay next to the .ino)
+├─ images/                  photos for this README
 ├─ companion/
 │  ├─ app.py                 Windows tray app
 │  ├─ icons.py               icon drawing / .exe icon extraction / device format
@@ -34,8 +133,8 @@ StreamDeck/
 
 ## 2. Companion app
 
-This PC has **two Pythons** (Microsoft Store 3.13 and python.org 3.13); both now have the packages.
-If you ever add another one, install for *that* interpreter:
+Needs Python 3.10+ on Windows. If you have more than one Python installed, install the packages
+for the interpreter that will run `app.py`:
 
 ```powershell
 python -m pip install -r requirements.txt     # pyserial, pystray, Pillow
