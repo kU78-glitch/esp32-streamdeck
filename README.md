@@ -106,6 +106,13 @@ In `Arduino/libraries/TFT_eSPI/User_Setup.h`, the active lines are:
 #define SPI_TOUCH_FREQUENCY  2500000
 ```
 
+### Case
+
+> [!NOTE]
+> **A 3D-printed case is still to come.** I haven't had time to design one yet; for now the deck
+> runs as a bare board. STL files will be added here when it's done. If you design your own,
+> leave room for the ESP32 on the back and an opening for the USB-C port at the bottom edge.
+
 ## Project layout
 
 ```
@@ -193,7 +200,119 @@ or simply tap the deck button.
 The ON/OFF indicator flips on each press; it can't read Discord's real state, so muting from
 inside Discord makes it drift. Tray > **Reset Toggle States** sets them all to OFF.
 
-## config.json
+## 4. Change the layout and your apps
+
+Everything on the deck (pages, buttons, apps, icons, colours) comes from one file:
+**`companion/config.json`**. You don't need to touch the firmware or reflash anything.
+
+1. Open it: right-click the tray icon → **Edit Config**, or open `companion/config.json` in any text
+   editor (Notepad, VS Code...).
+2. Change what you want (recipes below).
+3. **Save.** The deck updates within about a second; new icons are sent automatically.
+
+If you make a typo, a tray notification says what's wrong and the deck keeps its old layout until
+you fix it and save again.
+
+### How the file maps to the screen
+
+```
+"pages": [                         tabs, left to right  (MAIN | MEDIA | APPS), max 6
+  { "name": "MAIN",
+    "buttons": [                   8 buttons per page:
+      { ...button 1... },            ┌───┬───┬───┬───┐
+      { ...button 2... },            │ 1 │ 2 │ 3 │ 4 │
+      ...                            ├───┼───┼───┼───┤
+      { ...button 8... }             │ 5 │ 6 │ 7 │ 8 │
+    ]                                └───┴───┴───┴───┘
+  },
+  { "name": "MEDIA", "buttons": [ ... ] }
+]
+```
+
+Every button looks like this:
+
+```json
+{
+  "label": "Steam",
+  "color": "#66C0F4",
+  "action": { "type": "launch", "path": "C:\\Program Files (x86)\\Steam\\steam.exe" }
+}
+```
+
+`label` is the text under the icon (keep it short, about 10 characters), `color` is the border
+colour, and `action` is what happens when you tap it. The icon is picked automatically.
+
+### Recipes
+
+**Make a button open a different app**
+
+1. Find the app's `.exe`. Easiest way: Start menu → right-click the app → **Open file location** →
+   right-click the shortcut → **Properties** → copy the **Target** field.
+2. Paste it as the `path`, and **double every backslash** (`\` → `\\`). JSON requires this.
+
+```json
+{ "label": "OBS", "color": "#7B68EE",
+  "action": { "type": "launch", "path": "C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe" } }
+```
+
+The button gets that app's real icon automatically. You can use `%LOCALAPPDATA%`, `%APPDATA%`
+and so on in paths, e.g. `"%LOCALAPPDATA%\\Programs\\MyApp\\MyApp.exe"`.
+
+**Apps from the Microsoft Store (no `.exe` you can find)**: get their ID in PowerShell with
+`Get-StartApps | Out-GridView`, then launch them through Explorer:
+
+```json
+{ "label": "Xbox", "color": "#107C10", "icon": "builtin:app",
+  "action": { "type": "launch", "path": "explorer.exe", "args": "shell:AppsFolder\\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App" } }
+```
+
+**Open a website**
+
+```json
+{ "label": "YouTube", "color": "#FF0000",
+  "action": { "type": "url", "url": "https://www.youtube.com" } }
+```
+
+**Press a keyboard shortcut**
+
+```json
+{ "label": "Copy", "color": "#3498DB", "icon": "builtin:app",
+  "action": { "type": "hotkey", "keys": "ctrl+c" } }
+```
+
+Keys are joined with `+`: `ctrl`, `shift`, `alt`, `win`, letters, numbers, `f1`–`f24`, `enter`,
+`esc`, `tab`, `space`, `up`/`down`/`left`/`right`, `printscreen`...
+
+**Run a command or script**
+
+```json
+{ "label": "Lock PC", "color": "#95A5A6", "icon": "builtin:lock",
+  "action": { "type": "command", "command": "rundll32.exe user32.dll,LockWorkStation" } }
+```
+
+**Move or swap buttons**: cut a whole `{ ... }` block and paste it in a different position in the
+list. An empty slot is just `{}`. Every page needs exactly 8 entries for the layout to stay put
+(missing ones are treated as empty).
+
+**Add a page**: copy a whole page block (`{ "name": ..., "buttons": [...] }`), paste it after the
+last one with a comma in between, and give it a new short `name` (about 6 characters fits a tab).
+Up to 6 pages.
+
+**Use your own icon**: put a PNG (square, ideally 48×48 or larger with a transparent background)
+in `companion/icons/` and point the button at it: `"icon": "icons/myicon.png"`. Or use one of the
+built-in glyphs, e.g. `"icon": "builtin:globe"` (full list below).
+
+### Check your changes
+
+```powershell
+python app.py --preview    # draws every page to companion/icons/preview/ - see it before you save
+python selftest.py         # checks every button: apps exist, shortcuts are valid
+```
+
+Common mistakes: a missing comma between two buttons, a comma after the *last* button in a list,
+or single backslashes in a path.
+
+## config.json reference
 
 Saving the file reloads it and pushes the layout (and any new icons) to the device automatically.
 
