@@ -1,5 +1,9 @@
 # ESP32 USB Stream Deck
 
+> [!IMPORTANT]
+> 🚧 **Work in progress.** The deck works and is used every day, but the project isn't finished yet.
+> The 3D-printed case still has to be made, and the firmware, companion app and docs may still change.
+
 A DIY touchscreen macro pad: an ESP32 and a 3.5" 480×320 SPI touch display, connected to a Windows
 PC over USB serial. Each button gets a real app icon or a drawn glyph and runs a hotkey, media key,
 app launch, URL or shell command. Three pages of 8 buttons, switched with the tabs at the bottom.
